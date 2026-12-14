@@ -96,6 +96,15 @@ footer{text-align:center;padding:40px 5vw 30px;color:var(--muted);font-size:13px
 #lb{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;padding:20px;cursor:zoom-out}
 #lb[hidden]{display:none}#lb img{max-width:100%;max-height:100%;border-radius:8px}
 @media(max-width:760px){.hero{flex-direction:column-reverse;align-items:flex-start;gap:30px}.photo{width:200px}.cert{grid-template-columns:1fr}.win{flex-direction:column;align-items:flex-start}}
+.cform{max-width:520px;margin:0 auto;display:grid;gap:12px;text-align:left}
+.cform label{font-size:13px;color:var(--muted);display:grid;gap:5px}
+.cform input,.cform textarea{font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:11px 14px;width:100%;resize:vertical}
+.cform input:focus,.cform textarea:focus{outline:2px solid var(--accent);border-color:transparent}
+.cform .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.cform .row{display:flex;gap:10px;flex-wrap:wrap}
+.cform button.btn{cursor:pointer;font:inherit;font-weight:600;background:var(--surface)}
+.cform button.btn.p{background:linear-gradient(90deg,var(--accent),var(--accent2))}
+#cmsg{min-height:1.4em;font-size:13px;color:var(--accent);margin:0;text-align:center}
 </style>
 </head>
 <body>
@@ -184,9 +193,15 @@ footer{text-align:center;padding:40px 5vw 30px;color:var(--muted);font-size:13px
 <section id="contacto" class="contact">
 <h2 data-n="05." class="rv">Hablemos<span>.</span></h2>
 <div class="rv">
-<p>¿Tienes unas prácticas, un proyecto o simplemente quieres charlar de sistemas y redes? Escríbeme.</p>
+<p>¿Tienes unas prácticas, un proyecto o simplemente quieres charlar de sistemas y redes? Déjame un mensaje.</p>
+<form class="cform" id="cf" autocomplete="off">
+<label>Nombre<input id="cn" required maxlength="80" placeholder="Tu nombre"></label>
+<label>Mensaje<textarea id="cm" required rows="4" maxlength="1000" placeholder="Cuéntame qué necesitas…"></textarea></label>
+<input class="hp" id="ch" tabindex="-1" aria-hidden="true" autocomplete="off">
+<div class="row"><button class="btn p" type="submit">✉ Enviar mensaje</button><button class="btn" type="button" id="cc">Copiar correo</button></div>
+<p id="cmsg" role="status"></p>
+</form>
 <div class="links">
-<a class="btn p" href="mailto:aaron24112003@gmail.com">✉ Enviar correo</a>
 <a class="btn" href="https://www.linkedin.com/in/aarón-herranz-soriano-9593433a6/" target="_blank" rel="noopener">LinkedIn</a>
 <a class="btn" href="https://github.com/aherranz21" target="_blank" rel="noopener">GitHub</a>
 </div>
@@ -225,6 +240,13 @@ const dm=Math.hypot(p.x-m.x,p.y-m.y);if(dm<160){cx.strokeStyle=`rgba(${col},${.5
 requestAnimationFrame(d)}
 addEventListener('resize',rs);rs();rc();d();
 $$('img.zoom').forEach(i=>i.onclick=()=>{$('#lb img').src=i.src;$('#lb').hidden=false});$('#lb').onclick=()=>$('#lb').hidden=true;
+// contacto: el correo no aparece en el HTML, se monta aquí
+const _m=atob('YWFyb24yNDExMjAwM0BnbWFpbC5jb20='),cmsg=$('#cmsg');
+$('#cf').onsubmit=e=>{e.preventDefault();if($('#ch').value)return;
+const n=$('#cn').value.trim(),t=$('#cm').value.trim();
+location.href='mailto:'+_m+'?subject='+encodeURIComponent('Contacto desde tu portfolio · '+n)+'&body='+encodeURIComponent(t+'\n\n— '+n);
+cmsg.textContent='Abriendo tu aplicación de correo… si no se abre, usa «Copiar correo».'};
+$('#cc').onclick=async()=>{try{await navigator.clipboard.writeText(_m);cmsg.textContent='Correo copiado al portapapeles ✓'}catch(_){cmsg.textContent='No se pudo copiar automáticamente: '+_m}};
 </script>
 </body>
 </html>
