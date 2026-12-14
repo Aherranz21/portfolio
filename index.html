@@ -194,11 +194,12 @@ footer{text-align:center;padding:40px 5vw 30px;color:var(--muted);font-size:13px
 <h2 data-n="05." class="rv">Hablemos<span>.</span></h2>
 <div class="rv">
 <p>¿Tienes unas prácticas, un proyecto o simplemente quieres charlar de sistemas y redes? Déjame un mensaje.</p>
-<form class="cform" id="cf" autocomplete="off">
-<label>Nombre<input id="cn" required maxlength="80" placeholder="Tu nombre"></label>
-<label>Mensaje<textarea id="cm" required rows="4" maxlength="1000" placeholder="Cuéntame qué necesitas…"></textarea></label>
-<input class="hp" id="ch" tabindex="-1" aria-hidden="true" autocomplete="off">
-<div class="row"><button class="btn p" type="submit">✉ Enviar mensaje</button><button class="btn" type="button" id="cc">Copiar correo</button></div>
+<form class="cform" id="cf" autocomplete="on">
+<label>Nombre<input name="name" required maxlength="80" placeholder="Tu nombre" autocomplete="name"></label>
+<label>Tu correo<input name="email" type="email" required maxlength="120" placeholder="Para poder responderte" autocomplete="email"></label>
+<label>Mensaje<textarea name="message" required rows="4" maxlength="1000" placeholder="Cuéntame qué necesitas…"></textarea></label>
+<input class="hp" name="website" id="ch" tabindex="-1" aria-hidden="true" autocomplete="off">
+<div class="row"><button class="btn p" type="submit" id="cs">✉ Enviar mensaje</button></div>
 <p id="cmsg" role="status"></p>
 </form>
 <div class="links">
@@ -240,13 +241,18 @@ const dm=Math.hypot(p.x-m.x,p.y-m.y);if(dm<160){cx.strokeStyle=`rgba(${col},${.5
 requestAnimationFrame(d)}
 addEventListener('resize',rs);rs();rc();d();
 $$('img.zoom').forEach(i=>i.onclick=()=>{$('#lb img').src=i.src;$('#lb').hidden=false});$('#lb').onclick=()=>$('#lb').hidden=true;
-// contacto: el correo no aparece en el HTML, se monta aquí
-const _m=atob('YWFyb24yNDExMjAwM0BnbWFpbC5jb20='),cmsg=$('#cmsg');
-$('#cf').onsubmit=e=>{e.preventDefault();if($('#ch').value)return;
-const n=$('#cn').value.trim(),t=$('#cm').value.trim();
-location.href='mailto:'+_m+'?subject='+encodeURIComponent('Contacto desde tu portfolio · '+n)+'&body='+encodeURIComponent(t+'\n\n— '+n);
-cmsg.textContent='Abriendo tu aplicación de correo… si no se abre, usa «Copiar correo».'};
-$('#cc').onclick=async()=>{try{await navigator.clipboard.writeText(_m);cmsg.textContent='Correo copiado al portapapeles ✓'}catch(_){cmsg.textContent='No se pudo copiar automáticamente: '+_m}};
+// contacto: envío por Web3Forms (el correo de destino vive en su panel, no en esta página)
+const FORM_KEY='285cda7e-4194-4e4d-9bd4-545780e90986',cmsg=$('#cmsg');
+$('#cf').onsubmit=async e=>{e.preventDefault();const f=e.target,b=$('#cs');
+if($('#ch').value)return;
+if(FORM_KEY.startsWith('TU_')){cmsg.textContent='Falta configurar la clave de Web3Forms en el código (FORM_KEY).';return}
+const fd=new FormData(f);fd.delete('website');fd.append('access_key',FORM_KEY);fd.append('subject','Contacto desde tu portfolio');fd.append('from_name','Portfolio');
+b.disabled=true;cmsg.textContent='Enviando…';
+try{const r=await fetch('https://api.web3forms.com/submit',{method:'POST',body:fd}),j=await r.json();
+if(j.success){cmsg.textContent='¡Mensaje enviado! Te responderé pronto ✓';f.reset()}
+else cmsg.textContent='No se pudo enviar: '+(j.message||'inténtalo de nuevo.')}
+catch(_){cmsg.textContent='Error de conexión, inténtalo de nuevo.'}
+finally{b.disabled=false}};
 </script>
 </body>
 </html>
